@@ -1,6 +1,6 @@
 # ShopAgent: e-commerce back office with an AI sales assistant
 
-![CI](https://github.com/long1511/ShopAgent/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/long1511/ShopAgent-/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)
 ![React](https://img.shields.io/badge/React-18_+_TypeScript-61DAFB)
