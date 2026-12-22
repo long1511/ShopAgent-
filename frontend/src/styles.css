@@ -1,0 +1,74 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #17202a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --danger: #b91c1c;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1418;
+    --card: #182027;
+    --ink: #e6edf3;
+    --muted: #94a3b8;
+    --line: #2a3540;
+    --accent: #2dd4bf;
+    --accent-soft: #134e4a;
+    --danger: #f87171;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+h2 { font-size: 1.1rem; }
+h3 { margin: .4rem 0; font-size: 1rem; }
+button { font: inherit; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+input, select, textarea { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%; }
+label { display: grid; gap: .3rem; margin-bottom: .8rem; font-size: .9rem; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: .55rem .4rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+td input[type='number'] { width: 5rem; }
+.num { text-align: right; white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.error { color: var(--danger); }
+.topbar { display: flex; align-items: center; gap: 1.5rem; padding: .8rem 1.2rem; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.topbar nav { display: flex; gap: 1rem; flex: 1; flex-wrap: wrap; }
+.topbar a { color: var(--muted); text-decoration: none; }
+.topbar a.active, .brand { color: var(--accent) !important; font-weight: 600; }
+.who { display: flex; gap: .6rem; align-items: center; }
+.container { max-width: 1040px; margin: 1.5rem auto; padding: 0 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem; }
+.narrow { max-width: 380px; margin: 2rem auto; }
+.toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.product .price { font-weight: 600; color: var(--accent); }
+.tag { font-size: .75rem; background: var(--accent-soft); color: var(--accent); padding: .1rem .5rem; border-radius: 99px; }
+.pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1rem; }
+.total { font-weight: 600; text-align: right; }
+.status { font-size: .8rem; padding: .15rem .5rem; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.status.cancelled { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.chat .messages { display: flex; flex-direction: column; gap: .7rem; min-height: 280px; margin-bottom: 1rem; }
+.bubble { max-width: 80%; padding: .6rem .9rem; border-radius: 12px; white-space: pre-line; }
+.bubble p { margin: 0; }
+.bubble.user { align-self: flex-end; background: var(--accent); color: #fff; }
+.bubble.assistant { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); }
+.tools { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; gap: .3rem; flex-wrap: wrap; }
+.tools li { font-size: .75rem; font-family: ui-monospace, monospace; padding: .1rem .4rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.tools li.fail { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.suggestions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.composer { display: flex; gap: .5rem; }
+@media (max-width: 640px) {
+  .toolbar { grid-template-columns: 1fr; }
+  .bubble { max-width: 100%; }
+}
