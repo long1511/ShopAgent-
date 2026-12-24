@@ -75,6 +75,8 @@ jobs:
           curl -fs -X POST localhost:8080/api/ai/chat -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
             -d '{"message":"laptop"}' | tee /tmp/chat.json
           jq -e '.tool_calls[0].name == "search_products"' /tmp/chat.json
+          curl -fs -X POST localhost:8080/api/ai/chat -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json'             -d '{"message":"Chính sách đổi trả mấy ngày?"}' | tee /tmp/rag.json
+          jq -e '.tool_calls[0].name == "search_knowledge" and (.answer | contains("Nguồn:"))' /tmp/rag.json
       - name: Logs on failure
         if: failure()
         run: docker compose logs

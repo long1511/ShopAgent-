@@ -6,7 +6,7 @@ interface Message extends ChatTurn {
   tools?: ToolCall[]
 }
 
-const SUGGESTIONS = ['Có điện thoại nào dưới 5 triệu không?', 'Chuột MX còn hàng không?', 'Laptop nào rẻ nhất?']
+const SUGGESTIONS = ['Có điện thoại nào dưới 5 triệu không?', 'Chuột MX còn hàng không?', 'Laptop được bảo hành bao lâu?']
 
 export function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([])

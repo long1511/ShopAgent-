@@ -77,6 +77,18 @@ class OpenAIClient:
 
 
 ORDER_CODE = re.compile(r"\bSA\d{6}-[A-Z0-9]{6}\b")
+POLICY_WORDS = (
+    "đổi trả",
+    "trả hàng",
+    "hoàn tiền",
+    "bảo hành",
+    "giao hàng",
+    "phí ship",
+    "vận chuyển",
+    "thanh toán",
+    "trả góp",
+    "chính sách",
+)
 STOCK_WORDS = ("còn hàng", "tồn kho", "còn bao nhiêu", "in stock", "stock")
 PRICE_LIMIT = re.compile(r"(?:dưới|under|<)\s*(\d+(?:[.,]\d+)?)\s*(triệu|tr|k|nghìn)?", re.IGNORECASE)
 
@@ -106,6 +118,8 @@ class FakeLLM:
         if match := ORDER_CODE.search(text):
             return self._call("get_order_status", {"order_code": match.group(0)})
         query = re.sub(r"[?!.]", " ", text).strip()
+        if any(word in text.lower() for word in POLICY_WORDS):
+            return self._call("search_knowledge", {"query": query})
         if any(word in text.lower() for word in STOCK_WORDS):
             return self._call("check_stock", {"query": query})
         args: dict[str, Any] = {"query": query, "limit": 3}
@@ -128,6 +142,12 @@ class FakeLLM:
         for result in reversed(results):
             if "error" in result:
                 lines.append(result["error"])
+            elif "chunks" in result:
+                if not result["chunks"]:
+                    lines.append("Mình chưa có thông tin về vấn đề này trong chính sách cửa hàng.")
+                else:
+                    top = result["chunks"][0]
+                    lines.append(f"{top['text']} (Nguồn: {top['source']})")
             elif "order" in result:
                 order = result["order"]
                 lines.append(f"Đơn {order['code']} đang ở trạng thái '{order['status']}', tổng {vnd(order['total'])}.")

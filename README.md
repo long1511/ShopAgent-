@@ -7,7 +7,8 @@
 
 A full-stack web app: a **FastAPI** REST API over **PostgreSQL**, a **React + TypeScript** frontend, and an
 **AI agent** that answers customer questions by calling the shop's own tools (catalog search, stock check,
-order lookup) through **LLM function calling**. Admins can also ask the model to draft product descriptions and
+order lookup) through **LLM function calling**, and answers policy questions with **RAG** over the shop's
+documents, citing the section it used. Admins can also ask the model to draft product descriptions and
 image alt text, which are saved only after a human reviews them.
 
 The point of the project is the engineering around the model: permissions, validation of model output,
@@ -18,7 +19,8 @@ step budgets, rate limiting, audit logs and tests that do not need an API key.
 ## Features
 
 **Customers**: sign up / log in (JWT), browse and filter products, cart, checkout, order history, cancel a
-pending order, chat with the assistant ("Any phone under 5 million?", "Where is order SA…?").
+pending order, chat with the assistant ("Any phone under 5 million?", "Where is order SA…?",
+"How long is the laptop warranty?" → answered from the policy documents with a source).
 
 **Admins**: product management, order status workflow, AI-drafted descriptions and alt text (review → save),
 log of every assistant run (question, tools called, answer).
@@ -32,7 +34,7 @@ log of every assistant run (question, tools called, answer).
 | Auth | JWT bearer tokens, bcrypt, role-based access (admin / customer) |
 | AI | OpenAI Chat Completions with tool calling, behind a provider interface |
 | Frontend | React 18, TypeScript, React Router, Vite |
-| Testing | pytest (32 tests, SQLite **and** PostgreSQL in CI), Vitest + Testing Library (8 tests) |
+| Testing | pytest (40 tests, SQLite **and** PostgreSQL in CI), Vitest + Testing Library (8 tests) |
 | Delivery | Docker (multi-stage), docker compose, nginx, GitHub Actions |
 
 ---
@@ -48,6 +50,8 @@ backend/app/
 │       ├── llm.py      LLMClient protocol · OpenAIClient · FakeLLM
 │       ├── tools.py    tool registry: schema + permission-aware handlers
 │       ├── agent.py    tool-calling loop with a step budget, audit log
+│       ├── rag.py      policy documents → section chunks → embeddings → top-k with a score floor
+│       ├── embeddings.py  OpenAI embeddings · deterministic hashing embedder for tests
 │       └── content.py  product description / alt text, output validation
 ├── models.py       SQLAlchemy models, order state machine
 └── schemas.py      Pydantic request/response models
@@ -145,6 +149,7 @@ classDiagram
 | Risk | What the code does |
 | --- | --- |
 | The model leaks another customer's order | Tools run **with the caller's permissions**; an order of someone else looks exactly like a missing one (404). Tested. |
+| The model invents policies | Policy answers come only from retrieved sections of `app/knowledge/*.md`, each cited (`bao-hanh#Thời gian bảo hành`); below a similarity floor the assistant says it has no information. Tested with an off-topic question. |
 | The model invents prices or stock | The system prompt forbids it and every fact comes from a tool result; inactive products are never returned. |
 | Bad tool arguments / unknown tools | Arguments are validated with Pydantic; errors are sent **back to the model as data**, never raised to the user. |
 | Infinite tool loops, runaway cost | Step budget (5), history capped at 10 turns, per-user rate limit, API timeout and retries. |
@@ -203,7 +208,7 @@ Demo accounts (password `password123`): `customer@shopagent.test`, `admin@shopag
 ## Tests
 
 ```bash
-cd backend && pytest          # 32 tests
+cd backend && pytest          # 40 tests
 cd frontend && npm test       # 8 tests
 ```
 

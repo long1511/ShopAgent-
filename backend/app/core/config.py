@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
     agent_max_steps: int = 5
+    # Similarity floor for RAG: below it the assistant says it has no information. Tune per embedder.
+    rag_min_score: float = 0.3
     chat_rate_limit_per_minute: int = 20
 
     cors_origins: list[str] = ["http://localhost:5173"]

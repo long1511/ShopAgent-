@@ -27,7 +27,7 @@ describe('ChatPage', () => {
   it('shows API errors', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: 'Bạn hỏi nhanh quá' }), { status: 429 })))
     render(<ChatPage />)
-    fireEvent.click(screen.getByText('Laptop nào rẻ nhất?'))
+    fireEvent.click(screen.getByText('Laptop được bảo hành bao lâu?'))
     expect(await screen.findByRole('alert')).toHaveTextContent('Bạn hỏi nhanh quá')
   })
 })

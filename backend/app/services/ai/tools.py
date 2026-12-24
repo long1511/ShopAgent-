@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessError
 from app.models import User
 from app.services import catalog, orders
+from app.services.ai.knowledge import get_knowledge_base
 
 
 class SearchArgs(BaseModel):
@@ -24,6 +25,10 @@ class ProductArgs(BaseModel):
 
 class StockArgs(BaseModel):
     query: str = Field(min_length=1, max_length=200)
+
+
+class KnowledgeArgs(BaseModel):
+    query: str = Field(min_length=2, max_length=300)
 
 
 class OrderArgs(BaseModel):
@@ -70,6 +75,11 @@ def _order_status(db: Session, user: User, args: OrderArgs) -> dict[str, Any]:
     }
 
 
+def _search_knowledge(db: Session, user: User, args: KnowledgeArgs) -> dict[str, Any]:
+    hits = get_knowledge_base().search(args.query, k=3)
+    return {"chunks": [{"source": c.source, "title": c.title, "text": c.text, "score": s} for c, s in hits]}
+
+
 @dataclass(frozen=True)
 class Tool:
     name: str
@@ -89,6 +99,12 @@ TOOLS: dict[str, Tool] = {
         Tool("search_products", "Tìm sản phẩm đang bán theo từ khoá, có thể giới hạn giá tối đa (VND).", SearchArgs, _search),
         Tool("get_product", "Xem chi tiết một sản phẩm theo id.", ProductArgs, _get_product),
         Tool("check_stock", "Kiểm tra tồn kho các sản phẩm khớp từ khoá.", StockArgs, _check_stock),
+        Tool(
+            "search_knowledge",
+            "Tìm trong tài liệu chính sách cửa hàng (đổi trả, bảo hành, giao hàng, thanh toán). Trả về đoạn văn kèm nguồn.",
+            KnowledgeArgs,
+            _search_knowledge,
+        ),
         Tool("get_order_status", "Tra trạng thái một đơn hàng của chính người dùng theo mã đơn.", OrderArgs, _order_status),
     ]
 }
